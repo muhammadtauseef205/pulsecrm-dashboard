@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { ArrowUpRight, CheckCircle2, Filter, Search, X } from "lucide-vue-next";
-import AnalyticsView from "./components/AnalyticsView.vue";
-import ContactsTable from "./components/ContactsTable.vue";
+import { RouterView, useRoute } from "vue-router";
 import DealDetailDrawer from "./components/DealDetailDrawer.vue";
-import KanbanBoard from "./components/KanbanBoard.vue";
 import KpiStrip from "./components/KpiStrip.vue";
 import NewDealModal from "./components/NewDealModal.vue";
 import TopBar from "./components/TopBar.vue";
@@ -11,6 +9,7 @@ import { OWNERS, type DealPriority } from "./data/crmData";
 import { useCrmStore } from "./stores/useCrmStore";
 
 const store = useCrmStore();
+const route = useRoute();
 const PRIORITIES: ("All" | DealPriority)[] = ["All", "High", "Medium", "Low"];
 </script>
 
@@ -75,7 +74,7 @@ const PRIORITIES: ("All" | DealPriority)[] = ["All", "High", "Medium", "Low"];
           </div>
 
           <div
-            v-if="store.activeView === 'pipeline'"
+            v-if="route.name === 'pipeline'"
             class="flex items-center gap-1"
           >
             <button
@@ -96,10 +95,8 @@ const PRIORITIES: ("All" | DealPriority)[] = ["All", "High", "Medium", "Low"];
         </div>
       </div>
 
-      <!-- Main Workspace View -->
-      <KanbanBoard v-if="store.activeView === 'pipeline'" />
-      <ContactsTable v-else-if="store.activeView === 'contacts'" />
-      <AnalyticsView v-else />
+      <!-- Routed Workspace View (/pipeline, /contacts, /analytics) -->
+      <RouterView />
     </main>
 
     <!-- Footer -->
@@ -121,9 +118,8 @@ const PRIORITIES: ("All" | DealPriority)[] = ["All", "High", "Medium", "Low"];
             </span>
           </div>
           <p class="mt-1 text-xs text-slate-500">
-            Vue 3 + TypeScript + Pinia B2B Sales CRM demo by Muhammad Tauseef.
-            Drag deal cards across columns or click Prev/Next to see live KPIs
-            recalculate.
+            Vue 3 + Vue Router + Pinia + TypeScript B2B Sales CRM demo by
+            Muhammad Tauseef.
           </p>
         </div>
 

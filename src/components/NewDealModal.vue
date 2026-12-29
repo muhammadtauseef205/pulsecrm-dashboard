@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Plus, X } from "lucide-vue-next";
 import { ref } from "vue";
+import { useRouter } from "vue-router";
 import {
   OWNERS,
   STAGES,
@@ -10,6 +11,7 @@ import {
 import { useCrmStore } from "../stores/useCrmStore";
 
 const store = useCrmStore();
+const router = useRouter();
 
 const title = ref("");
 const company = ref("");
@@ -47,7 +49,7 @@ function handleCreate() {
   priority.value = "Medium";
   notes.value = "";
   store.newDealModalOpen = false;
-  store.activeView = "pipeline";
+  router.push("/pipeline");
 }
 </script>
 

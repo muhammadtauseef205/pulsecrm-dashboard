@@ -10,15 +10,17 @@ import {
   Users,
   X,
 } from "lucide-vue-next";
-import { useCrmStore, type WorkspaceView } from "../stores/useCrmStore";
+import { RouterLink, useRoute } from "vue-router";
+import { useCrmStore } from "../stores/useCrmStore";
 
 const store = useCrmStore();
+const route = useRoute();
 
-const NAV_TABS: { id: WorkspaceView; label: string; icon: typeof Kanban }[] = [
-  { id: "pipeline", label: "Pipeline", icon: Kanban },
-  { id: "contacts", label: "Contacts", icon: Users },
-  { id: "analytics", label: "Analytics", icon: BarChart3 },
-];
+const NAV_TABS = [
+  { to: "/pipeline", name: "pipeline", label: "Pipeline", icon: Kanban },
+  { to: "/contacts", name: "contacts", label: "Contacts", icon: Users },
+  { to: "/analytics", name: "analytics", label: "Analytics", icon: BarChart3 },
+] as const;
 </script>
 
 <template>
@@ -30,7 +32,7 @@ const NAV_TABS: { id: WorkspaceView; label: string; icon: typeof Kanban }[] = [
     >
       <!-- Brand -->
       <div class="flex items-center gap-3">
-        <div class="flex items-center gap-2.5">
+        <RouterLink to="/pipeline" class="flex items-center gap-2.5">
           <span
             class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 font-mono text-xs font-bold text-white shadow-sm"
           >
@@ -39,28 +41,27 @@ const NAV_TABS: { id: WorkspaceView; label: string; icon: typeof Kanban }[] = [
           <span class="text-base font-semibold tracking-tight text-slate-950 dark:text-white">
             PulseCRM
           </span>
-        </div>
+        </RouterLink>
 
-        <!-- View Switcher -->
+        <!-- Route Navigation -->
         <nav
-          aria-label="Workspace Views"
+          aria-label="Workspace Routes"
           class="ml-2 hidden items-center rounded-xl border border-slate-200 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-900/90 md:flex"
         >
-          <button
+          <RouterLink
             v-for="tab in NAV_TABS"
-            :key="tab.id"
-            type="button"
+            :key="tab.name"
+            :to="tab.to"
             :class="[
-              'inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all',
-              store.activeView === tab.id
+              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all',
+              route.name === tab.name
                 ? 'bg-white text-blue-600 shadow-xs dark:bg-slate-800 dark:text-sky-300'
                 : 'text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white',
             ]"
-            @click="store.activeView = tab.id"
           >
             <component :is="tab.icon" class="h-3.5 w-3.5" aria-hidden="true" />
             <span>{{ tab.label }}</span>
-          </button>
+          </RouterLink>
         </nav>
       </div>
 
@@ -121,26 +122,25 @@ const NAV_TABS: { id: WorkspaceView; label: string; icon: typeof Kanban }[] = [
       </div>
     </div>
 
-    <!-- Mobile View Tabs -->
+    <!-- Mobile Route Tabs -->
     <div
       class="flex border-t border-slate-200/80 px-4 py-2 dark:border-slate-800/80 md:hidden"
     >
       <div class="grid w-full grid-cols-3 gap-1.5">
-        <button
+        <RouterLink
           v-for="tab in NAV_TABS"
-          :key="tab.id"
-          type="button"
+          :key="tab.name"
+          :to="tab.to"
           :class="[
-            'inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-colors',
-            store.activeView === tab.id
+            'inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-colors',
+            route.name === tab.name
               ? 'bg-blue-600 text-white'
               : 'bg-slate-100 text-slate-600 dark:bg-slate-900 dark:text-slate-400',
           ]"
-          @click="store.activeView = tab.id"
         >
           <component :is="tab.icon" class="h-3.5 w-3.5" aria-hidden="true" />
           <span>{{ tab.label }}</span>
-        </button>
+        </RouterLink>
       </div>
     </div>
   </header>
