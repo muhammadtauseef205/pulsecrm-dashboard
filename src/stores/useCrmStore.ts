@@ -61,7 +61,7 @@ export const useCrmStore = defineStore("crm", () => {
     toastCounter += 1;
     const id = toastCounter;
     toasts.value = [...toasts.value.slice(-2), { id, message }];
-    window.setTimeout(() => {
+    globalThis.setTimeout(() => {
       toasts.value = toasts.value.filter((t) => t.id !== id);
     }, 2600);
   }

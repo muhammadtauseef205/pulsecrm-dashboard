@@ -1,6 +1,8 @@
 # PulseCRM — B2B Sales Pipeline & Revenue Workspace
 
-An interactive B2B Sales CRM & Kanban pipeline dashboard built with **Vue 3 (`<script setup>`)**, **TypeScript**, **Pinia**, **Vite**, and **Tailwind CSS v4**.
+[![CI](https://github.com/muhammadtauseef205/pulsecrm-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/muhammadtauseef205/pulsecrm-dashboard/actions/workflows/ci.yml)
+
+An interactive B2B Sales CRM & Kanban pipeline dashboard built with **Vue 3 (`<script setup>`)**, **Vue Router**, **TypeScript**, **Pinia**, **Vite**, and **Tailwind CSS v4**.
 
 ## Key Features
 
@@ -19,11 +21,13 @@ An interactive B2B Sales CRM & Kanban pipeline dashboard built with **Vue 3 (`<s
 - **Styling**: Tailwind CSS v4 (`@tailwindcss/vite`)
 - **Icons**: Lucide Vue
 
-## Run Locally
+## Run Locally & Test
 
 ```bash
 npm install
-npm run dev
+npm test      # Run Vitest unit tests
+npm run build # Type-check (vue-tsc) and production bundle
+npm run dev   # Start local dev server
 ```
 
 ---
