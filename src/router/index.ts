@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from "vue-router";
+import { useCrmStore } from "../stores/useCrmStore";
 import AnalyticsPageView from "../views/AnalyticsPageView.vue";
 import ContactsView from "../views/ContactsView.vue";
+import LoginView from "../views/LoginView.vue";
 import PipelineView from "../views/PipelineView.vue";
 
 export const router = createRouter({
@@ -9,6 +11,12 @@ export const router = createRouter({
     {
       path: "/",
       redirect: "/pipeline",
+    },
+    {
+      path: "/login",
+      name: "login",
+      component: LoginView,
+      meta: { title: "Log In — PulseCRM", public: true },
     },
     {
       path: "/pipeline",
@@ -33,6 +41,27 @@ export const router = createRouter({
       redirect: "/pipeline",
     },
   ],
+});
+
+router.beforeEach(async (to) => {
+  const store = useCrmStore();
+
+  if (!store.authReady) {
+    await store.bootstrapSession();
+  }
+
+  if (to.meta.public) {
+    if (store.isAuthenticated) {
+      return { name: "pipeline" };
+    }
+    return true;
+  }
+
+  if (!store.isAuthenticated) {
+    return { name: "login" };
+  }
+
+  return true;
 });
 
 router.afterEach((to) => {

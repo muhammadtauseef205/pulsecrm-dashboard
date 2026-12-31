@@ -1,14 +1,25 @@
 <script setup lang="ts">
 import { Activity, Award, TrendingUp } from "lucide-vue-next";
 import { computed } from "vue";
-import { OWNERS, formatCurrency } from "../data/crmData";
+import { formatCurrency } from "../data/crmData";
 import { useCrmStore } from "../stores/useCrmStore";
 
 const store = useCrmStore();
 
 const repLeaderboard = computed(() => {
-  const reps = OWNERS.filter((o) => o !== "All");
-  return reps
+  if (store.analytics?.ownerBreakdown && store.analytics.ownerBreakdown.length > 0) {
+    return store.analytics.ownerBreakdown
+      .map((row) => ({
+        name: row.owner,
+        totalDeals: row.dealCount,
+        won: row.wonValue,
+        open: row.totalValue - row.wonValue,
+      }))
+      .sort((a, b) => b.won - a.won);
+  }
+
+  const owners = Array.from(new Set(store.deals.map((d) => d.owner)));
+  return owners
     .map((rep) => {
       const repDeals = store.deals.filter((d) => d.owner === rep);
       const won = repDeals

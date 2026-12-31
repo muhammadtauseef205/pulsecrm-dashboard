@@ -19,6 +19,7 @@ export interface Deal {
   value: number;
   stage: DealStage;
   priority: DealPriority;
+  ownerId?: string;
   owner: string;
   expectedClose: string;
   source: string;
@@ -32,6 +33,7 @@ export interface Contact {
   company: string;
   email: string;
   status: "Active Client" | "In Negotiation" | "Warm Lead";
+  ownerId?: string;
   owner: string;
   lastTouch: string;
 }

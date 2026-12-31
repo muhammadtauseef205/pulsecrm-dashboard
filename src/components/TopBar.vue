@@ -2,25 +2,32 @@
 import {
   BarChart3,
   Kanban,
+  LogOut,
   Moon,
   Plus,
-  RotateCcw,
+  RefreshCw,
   Search,
   Sun,
   Users,
   X,
 } from "lucide-vue-next";
-import { RouterLink, useRoute } from "vue-router";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 import { useCrmStore } from "../stores/useCrmStore";
 
 const store = useCrmStore();
 const route = useRoute();
+const router = useRouter();
 
 const NAV_TABS = [
   { to: "/pipeline", name: "pipeline", label: "Pipeline", icon: Kanban },
   { to: "/contacts", name: "contacts", label: "Contacts", icon: Users },
   { to: "/analytics", name: "analytics", label: "Analytics", icon: BarChart3 },
 ] as const;
+
+async function handleLogout() {
+  await store.logout();
+  await router.replace("/login");
+}
 </script>
 
 <template>
@@ -67,7 +74,7 @@ const NAV_TABS = [
 
       <!-- Search + Actions -->
       <div class="flex items-center gap-2">
-        <div class="relative hidden w-56 lg:block">
+        <div class="relative hidden w-52 lg:block">
           <Search
             class="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
           />
@@ -89,14 +96,28 @@ const NAV_TABS = [
           </button>
         </div>
 
+        <div
+          v-if="store.user"
+          class="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs dark:border-slate-800 dark:bg-slate-900 sm:flex"
+        >
+          <span class="font-semibold text-slate-800 dark:text-slate-200">
+            {{ store.user.name.split(" ")[0] }}
+          </span>
+          <span
+            class="rounded-md bg-blue-600/12 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-blue-700 dark:text-sky-300"
+          >
+            {{ store.user.role === "ADMIN" ? "Admin" : "Rep" }}
+          </span>
+        </div>
+
         <button
           type="button"
-          title="Reset demo data"
-          aria-label="Reset demo data"
+          title="Refresh workspace"
+          aria-label="Refresh workspace"
           class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:border-blue-500/40 hover:text-blue-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:text-sky-300"
-          @click="store.resetDemoData()"
+          @click="store.loadWorkspaceData()"
         >
-          <RotateCcw class="h-4 w-4" />
+          <RefreshCw :class="['h-4 w-4', store.loading ? 'animate-spin' : '']" />
         </button>
 
         <button
@@ -117,7 +138,17 @@ const NAV_TABS = [
           @click="store.newDealModalOpen = true"
         >
           <Plus class="h-4 w-4" aria-hidden="true" />
-          <span>New Deal</span>
+          <span class="hidden sm:inline">New Deal</span>
+        </button>
+
+        <button
+          type="button"
+          title="Log out"
+          aria-label="Log out"
+          class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:border-rose-500/40 hover:text-rose-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:text-rose-400"
+          @click="handleLogout"
+        >
+          <LogOut class="h-4 w-4" />
         </button>
       </div>
     </div>

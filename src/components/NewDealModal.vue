@@ -1,13 +1,8 @@
 <script setup lang="ts">
-import { Plus, X } from "lucide-vue-next";
-import { ref } from "vue";
+import { AlertCircle, Loader2, Plus, X } from "lucide-vue-next";
+import { ref, watch } from "vue";
 import { useRouter } from "vue-router";
-import {
-  OWNERS,
-  STAGES,
-  type DealPriority,
-  type DealStage,
-} from "../data/crmData";
+import { STAGES, type DealPriority, type DealStage } from "../data/crmData";
 import { useCrmStore } from "../stores/useCrmStore";
 
 const store = useCrmStore();
@@ -20,36 +15,57 @@ const contactEmail = ref("");
 const value = ref(25000);
 const stage = ref<DealStage>("lead");
 const priority = ref<DealPriority>("Medium");
-const owner = ref("Ayesha Khan");
+const ownerId = ref("");
 const expectedClose = ref("Feb 28");
 const notes = ref("");
+const submitting = ref(false);
+const errorMsg = ref<string | null>(null);
 
-const ownerOptions = OWNERS.filter((o) => o !== "All");
+watch(
+  () => store.newDealModalOpen,
+  (open) => {
+    if (open) {
+      errorMsg.value = null;
+      if (store.isAdmin && !ownerId.value && store.availableOwners[0]) {
+        ownerId.value = store.availableOwners[0].id;
+      }
+    }
+  },
+);
 
-function handleCreate() {
-  store.addDeal({
-    title: title.value.trim(),
-    company: company.value.trim(),
-    contactName: contactName.value.trim() || "Primary Buyer",
-    contactEmail: contactEmail.value.trim() || "buyer@company.com",
-    value: Number(value.value) || 10000,
-    stage: stage.value,
-    priority: priority.value,
-    owner: owner.value,
-    expectedClose: expectedClose.value.trim() || "Mar 15",
-    notes: notes.value.trim() || "Created via quick deal modal.",
-  });
+async function handleCreate() {
+  errorMsg.value = null;
+  submitting.value = true;
+  try {
+    await store.addDeal({
+      title: title.value.trim(),
+      company: company.value.trim(),
+      contactName: contactName.value.trim() || "Primary Buyer",
+      contactEmail: contactEmail.value.trim() || "buyer@company.com",
+      value: Number(value.value) || 10000,
+      stage: stage.value,
+      priority: priority.value,
+      expectedClose: expectedClose.value.trim() || "Mar 15",
+      notes: notes.value.trim() || "Created via quick deal modal.",
+      ...(store.isAdmin && ownerId.value ? { ownerId: ownerId.value } : {}),
+    });
 
-  title.value = "";
-  company.value = "";
-  contactName.value = "";
-  contactEmail.value = "";
-  value.value = 25000;
-  stage.value = "lead";
-  priority.value = "Medium";
-  notes.value = "";
-  store.newDealModalOpen = false;
-  router.push("/pipeline");
+    title.value = "";
+    company.value = "";
+    contactName.value = "";
+    contactEmail.value = "";
+    value.value = 25000;
+    stage.value = "lead";
+    priority.value = "Medium";
+    notes.value = "";
+    store.newDealModalOpen = false;
+    await router.push("/pipeline");
+  } catch (err) {
+    errorMsg.value =
+      err instanceof Error ? err.message : "Could not create deal";
+  } finally {
+    submitting.value = false;
+  }
 }
 </script>
 
@@ -83,6 +99,15 @@ function handleCreate() {
         >
           <X class="h-4 w-4" />
         </button>
+      </div>
+
+      <div
+        v-if="errorMsg"
+        role="alert"
+        class="mb-4 flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-300"
+      >
+        <AlertCircle class="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        <span>{{ errorMsg }}</span>
       </div>
 
       <form class="space-y-4" @submit.prevent="handleCreate">
@@ -146,7 +171,7 @@ function handleCreate() {
             <input
               v-model.number="value"
               type="number"
-              min="1000"
+              min="100"
               step="500"
               required
               class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-mono text-sm outline-none focus:border-blue-500 dark:border-slate-800 dark:bg-slate-900"
@@ -182,17 +207,28 @@ function handleCreate() {
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3.5">
-          <div>
+        <div
+          :class="[
+            'grid gap-3.5',
+            store.isAdmin && store.availableOwners.length > 0
+              ? 'grid-cols-2'
+              : 'grid-cols-1',
+          ]"
+        >
+          <div v-if="store.isAdmin && store.availableOwners.length > 0">
             <label class="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
               Owner
             </label>
             <select
-              v-model="owner"
+              v-model="ownerId"
               class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 dark:border-slate-800 dark:bg-slate-900"
             >
-              <option v-for="o in ownerOptions" :key="o" :value="o">
-                {{ o }}
+              <option
+                v-for="o in store.availableOwners"
+                :key="o.id"
+                :value="o.id"
+              >
+                {{ o.name }}
               </option>
             </select>
           </div>
@@ -223,10 +259,12 @@ function handleCreate() {
 
         <button
           type="submit"
-          class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white hover:bg-blue-500"
+          :disabled="submitting"
+          class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-60"
         >
-          <Plus class="h-4 w-4" />
-          Add Deal to Pipeline
+          <Loader2 v-if="submitting" class="h-4 w-4 animate-spin" />
+          <Plus v-else class="h-4 w-4" />
+          <span>{{ submitting ? "Saving Deal..." : "Add Deal to Pipeline" }}</span>
         </button>
       </form>
     </div>
